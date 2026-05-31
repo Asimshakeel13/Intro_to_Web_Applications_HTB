@@ -54,6 +54,3 @@ This project implements a lightweight **Two-Tier Architecture** utilizing a clie
 ---
 
 ## 💻 Source Code Repository Structure
-
-### `app.py` (Backend Engine)
-```python
