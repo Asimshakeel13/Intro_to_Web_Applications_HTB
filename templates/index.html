@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SentinAI | Security Dashboard</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #238636;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            color: #8b949e;
+            margin-bottom: 30px;
+        }
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #58a6ff;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #f0f6fc;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #238636;
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2ea043;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #0d1117;
+            border-left: 4px solid #58a6ff;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SentinAI Control Panel</h1>
+    <p class="subtitle">Vulnerability Scanner Labs Core Interface</p>
+
+    <div class="card">
+        <div class="input-group">
+            <label for="targetId">Query Target User ID:</label>
+            <input type="text" id="targetId" placeholder="Enter ID (e.g., 1)">
+        </div>
+        <button id="scanBtn">Fetch Target Data</button>
+
+        <div id="result" class="result-box">
+            </div>
+    </div>
+
+    <script>
+        document.getElementById('scanBtn').addEventListener('click', function() {
+            var idInput = document.getElementById('targetId').value.trim();
+            var resultBox = document.getElementById('result');
+            
+            if(idInput === "") {
+                alert("Please enter a valid target ID.");
+                return;
+            }
+
+            // Update status UI box to show a loading/fetching state
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "<em>Querying API Database for target database node ID: " + idInput + "...</em>";
+
+            // Make a live web API call over the local loopback network routing pipeline
+            fetch('/api/v1/vuln/' + idInput)
+                .then(response => {
+                    // Turn the stream response into a readable JSON object data block
+                    return response.json().then(data => {
+                        if (!response.ok) {
+                            // Catch 404 document missing exceptions thrown from backend route
+                            throw new Error(data.error || "Server Error");
+                        }
+                        return data;
+                    });
+                }) // <-- FIXED: Added missing closing brace and parenthesis for the first .then
+                .then(data => {
+                    // 1. First, inject the safe static HTML structure blocks
+                    resultBox.innerHTML = `
+                        <p style="color: #58a6ff; margin: 0 0 10px 0;"><strong>[+] TARGET DATABLOCK RETRIEVED:</strong></p>
+                        <div style="line-height: 1.6;">
+                            <strong>IP Address:</strong> <span id="res-ip"></span><br>
+                            <strong>Hostname:</strong> <span id="res-host"></span><br>
+                            <strong>OS Match:</strong> <span id="res-os"></span><br>
+                            <strong>Flaw:</strong> <span id="res-flaw" style="color: #f85149;"></span><br>
+                            <strong>Severity Matrix:</strong> <span id="res-risk" style="padding: 2px 6px; border-radius:3px; font-weight:bold; background-color: #f85149; color: white;"></span>
+                        </div>
+                    `;
+
+                    // 2. Safely populate the text values using textContent to neutralize scripts
+                    document.getElementById('res-ip').textContent = data.target_ip;
+                    document.getElementById('res-host').textContent = data.hostname;
+                    document.getElementById('res-os').textContent = data.os_match;
+                    document.getElementById('res-flaw').textContent = data.vulnerability;
+                    document.getElementById('res-risk').textContent = data.risk_level;
+                })
+                .catch(err => {
+                    // Display error exceptions cleanly inside the visual container element interface layout frame block
+                    resultBox.innerHTML = `<span style="color: #f85149;"><strong>[!] Error:</strong> ${err.message}</span>`;
+                });
+        }); 
+    </script>          
+
+</body>
+</html>
